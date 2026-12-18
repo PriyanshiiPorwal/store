@@ -1,13 +1,76 @@
 const products = [
-  {id:1,name:"Wireless Headphones",category:"electronics",price:2499,icon:"🎧",description:"Comfortable everyday audio"},
-  {id:2,name:"Smart Watch",category:"electronics",price:3299,icon:"⌚",description:"Track your daily activity"},
-  {id:3,name:"Bluetooth Speaker",category:"electronics",price:1799,icon:"🔊",description:"Compact portable sound"},
-  {id:4,name:"Classic T-Shirt",category:"fashion",price:599,icon:"👕",description:"Soft cotton everyday wear"},
-  {id:5,name:"Running Shoes",category:"fashion",price:2199,icon:"👟",description:"Lightweight daily comfort"},
-  {id:6,name:"Travel Backpack",category:"fashion",price:1499,icon:"🎒",description:"Room for your essentials"},
-  {id:7,name:"Desk Lamp",category:"home",price:899,icon:"💡",description:"A bright, simple desk lamp"},
-  {id:8,name:"Coffee Mug Set",category:"home",price:499,icon:"☕",description:"Two ceramic mugs"},
-  {id:9,name:"Table Clock",category:"home",price:799,icon:"⏰",description:"A minimal bedside clock"}
+  {
+    id: 1,
+    name: "Wireless Headphones",
+    category: "electronics",
+    price: 2499,
+    icon: "🎧",
+    description: "Comfortable everyday audio",
+  },
+  {
+    id: 2,
+    name: "Smart Watch",
+    category: "electronics",
+    price: 3299,
+    icon: "⌚",
+    description: "Track your daily activity",
+  },
+  {
+    id: 3,
+    name: "Bluetooth Speaker",
+    category: "electronics",
+    price: 1799,
+    icon: "🔊",
+    description: "Compact portable sound",
+  },
+  {
+    id: 4,
+    name: "Classic T-Shirt",
+    category: "fashion",
+    price: 599,
+    icon: "👕",
+    description: "Soft cotton everyday wear",
+  },
+  {
+    id: 5,
+    name: "Running Shoes",
+    category: "fashion",
+    price: 2199,
+    icon: "👟",
+    description: "Lightweight daily comfort",
+  },
+  {
+    id: 6,
+    name: "Travel Backpack",
+    category: "fashion",
+    price: 1499,
+    icon: "🎒",
+    description: "Room for your essentials",
+  },
+  {
+    id: 7,
+    name: "Desk Lamp",
+    category: "home",
+    price: 899,
+    icon: "💡",
+    description: "A bright, simple desk lamp",
+  },
+  {
+    id: 8,
+    name: "Coffee Mug Set",
+    category: "home",
+    price: 499,
+    icon: "☕",
+    description: "Two ceramic mugs",
+  },
+  {
+    id: 9,
+    name: "Table Clock",
+    category: "home",
+    price: 799,
+    icon: "⏰",
+    description: "A minimal bedside clock",
+  },
 ];
 
 const STORAGE_KEY = "shopsmart-cart";
@@ -33,13 +96,16 @@ function renderProducts() {
   const sortValue = sortSelect.value;
 
   let visibleProducts = products.filter((product) => {
-    const matchesSearch = product.name.includes(searchTerm);
-    const matchesCategory = selectedCategory === "all" || product.type === selectedCategory;
+    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesCategory =
+      selectedCategory === "all" || product.type === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
-  if (sortValue === "low-high") visibleProducts.sort((a,b) => a.price-b.price);
-  if (sortValue === "high-low") visibleProducts.sort((a,b) => b.price-a.price);
+  if (sortValue === "low-high")
+    visibleProducts.sort((a, b) => a.price - b.price);
+  if (sortValue === "high-low")
+    visibleProducts.sort((a, b) => b.price - a.price);
 
   productCount.textContent = `${visibleProducts.length} products`;
   productList.innerHTML = "";
@@ -64,8 +130,8 @@ function renderProducts() {
 
 function addToCart(productId) {
   const existing = cart.find((item) => item.id === productId);
-  if (existing) existing.quantity += 1;
-  else cart.push({id:productId,quantity:1});
+  if (existing) existing.quantity ;
+  else cart.push({ id: productId, quantity: 1 });
   saveCart();
   renderCart();
   cartMessage.textContent = "Product added to your cart.";
@@ -87,7 +153,7 @@ function removeFromCart(productId) {
 }
 
 function clearCart() {
-  products.length = 0;
+  // products.length = 0;
   cart = [];
   saveCart();
   renderProducts();
@@ -98,13 +164,13 @@ function clearCart() {
 function calculateSubtotal() {
   return cart.reduce((total, item) => {
     const product = products.find((entry) => entry.id === item.id);
-    return product ? total + product.price * (item.quantity + 1) : total;
+    return product ? total + product.price * (item.quantity) : total;
   }, 0);
 }
 
 function renderCart() {
   cartItems.innerHTML = "";
-  cartCount.textContent = cart.reduce((sum,item) => sum + item.quantity, 0);
+  cartCount.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
   if (!cart.length) {
     cartItems.innerHTML = '<p class="empty">Your cart is empty.</p>';
   } else {
@@ -129,14 +195,19 @@ function saveCart() {
 }
 
 function loadCart() {
-  const saved = localStorage.getItem("shopsmart-basket");
+  const saved = localStorage.getItem(STORAGE_KEY);
   if (!saved) return;
-  try { cart = JSON.parse(saved); } catch (error) { cart = []; }
+  try {
+    cart = JSON.parse(saved);
+  } catch (error) {
+    cart = [];
+  }
 }
 
 function checkout() {
   if (!cart.length) {
-    cartMessage.textContent = "Your cart is empty. Add a product before checkout.";
+    cartMessage.textContent =
+      "Your cart is empty. Add a product before checkout.";
     return;
   }
   cartMessage.textContent = `Order placed successfully! Total: ${formatPrice(calculateSubtotal())}`;
